@@ -24,6 +24,7 @@
             user-select: none;
         }
 
+        /* Тонкая ледяная виньетка по краям экрана */
         body::after {
             content: '';
             position: absolute;
@@ -33,6 +34,7 @@
             z-index: 3;
         }
 
+        /* Слой мелкого снега строго между фоном (0) и текстом (2) */
         #snow-canvas {
             position: absolute;
             top: 0;
@@ -43,6 +45,7 @@
             pointer-events: none;
         }
 
+        /* Центральный блок приветствия */
         .center-welcome {
             position: absolute;
             top: 48%;
@@ -58,7 +61,7 @@
             display: inline-flex;
             align-items: center;
             gap: 14px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .welcome-badge::before,
@@ -74,7 +77,7 @@
         }
 
         .welcome-label {
-            font-size: 14px;
+            font-size: 16px;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 7px;
@@ -82,24 +85,21 @@
             text-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
         }
 
-        .player-nick {
-            min-height: 62px;
-            font-size: 54px;
+        .welcome-sub {
+            font-size: 56px;
             font-weight: 800;
-            letter-spacing: 1px;
+            letter-spacing: 1.5px;
             background: linear-gradient(180deg, #ffffff 30%, #bae6fd 100%);
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
             filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.85))
                     drop-shadow(0 0 22px rgba(56, 189, 248, 0.28));
-            word-break: break-word;
             line-height: 1.15;
-            transition: opacity 0.3s ease;
         }
 
         .frost-divider {
-            margin: 20px auto 0;
+            margin: 22px auto 0;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -126,6 +126,7 @@
             box-shadow: 0 0 10px #38bdf8;
         }
 
+        /* Нижний левый угол: PNG-иконка, название и чистая полоса загрузки */
         .bottom-left {
             position: absolute;
             left: 46px;
@@ -187,13 +188,15 @@
 </head>
 <body>
 
+    <!-- Слой мелкого снега между фоном и текстом -->
     <canvas id="snow-canvas"></canvas>
 
+    <!-- По центру: Добро пожаловать на сервер -->
     <div class="center-welcome">
         <div class="welcome-badge">
             <div class="welcome-label">Добро пожаловать</div>
         </div>
-        <div class="player-nick" id="nick-display">&nbsp;</div>
+        <div class="welcome-sub">на сервер</div>
         <div class="frost-divider">
             <span></span>
             <div class="frost-diamond"></div>
@@ -201,6 +204,7 @@
         </div>
     </div>
 
+    <!-- Слева снизу: PNG иконка, название и строка загрузки без текста -->
     <div class="bottom-left">
         <img class="server-icon" src="logo.png" alt="" onerror="this.style.display='none'">
         <div class="server-meta">
@@ -212,6 +216,7 @@
     </div>
 
     <script>
+        /* Анимация мелкого падающего снега */
         const canvas = document.getElementById('snow-canvas');
         const ctx = canvas.getContext('2d');
         let width, height, flakes = [];
@@ -259,62 +264,9 @@
         }
         animateSnow();
 
-        const nickEl = document.getElementById('nick-display');
-        let steamResolved = false;
-
-        function resolveSteamName(steamid64) {
-            if (!steamid64 || steamResolved || !/^\d{17}$/.test(steamid64)) return;
-            steamResolved = true;
-
-            const target = 'https://steamcommunity.com' + steamid64 + '/?xml=1';
-
-            const parseXml = (xml) => {
-                if (!xml) return null;
-                const m = xml.match(/<steamID><!\[CDATA\[(.*?)\]\]><\/steamID>/);
-                return m && m[1] ? m[1] : null;
-            };
-
-            // 1-й источник (быстрый прокси)
-            fetch('https://codetabs.com' + encodeURIComponent(target))
-                .then(r => r.text())
-                .then(xml => {
-                    const name = parseXml(xml);
-                    if (name) {
-                        nickEl.textContent = name;
-                    } else {
-                        throw new Error('empty');
-                    }
-                })
-                .catch(() => {
-                    // 2-й запасной источник
-                    fetch('https://allorigins.win' + encodeURIComponent(target))
-                        .then(r => r.json())
-                        .then(data => {
-                            const name = parseXml(data && data.contents);
-                            if (name) nickEl.textContent = name;
-                        })
-                        .catch(() => {});
-                });
-        }
-
+        /* Интеграция полоски загрузки с Garry's Mod */
         let totalFiles = 0;
         let neededFiles = 0;
-
-        const params = new URLSearchParams(window.location.search);
-        const urlNick = params.get('nick') || params.get('name');
-        const urlSteamId = params.get('steamid');
-
-        if (urlNick && urlNick !== '%n') {
-            nickEl.textContent = decodeURIComponent(urlNick);
-        } else if (urlSteamId && urlSteamId !== '%s') {
-            resolveSteamName(urlSteamId);
-        }
-
-        function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode) {
-            if (!urlNick && steamid && steamid !== '%s') {
-                resolveSteamName(steamid);
-            }
-        }
 
         function SetFilesTotal(total) {
             totalFiles = total;
