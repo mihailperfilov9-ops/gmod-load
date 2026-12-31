@@ -24,7 +24,6 @@
             user-select: none;
         }
 
-        /* Тонкая ледяная виньетка по краям экрана */
         body::after {
             content: '';
             position: absolute;
@@ -34,7 +33,6 @@
             z-index: 3;
         }
 
-        /* Слой мелкого снега строго между фоном (0) и текстом (2) */
         #snow-canvas {
             position: absolute;
             top: 0;
@@ -45,7 +43,6 @@
             pointer-events: none;
         }
 
-        /* Центральный блок приветствия */
         .center-welcome {
             position: absolute;
             top: 48%;
@@ -98,6 +95,7 @@
                     drop-shadow(0 0 22px rgba(56, 189, 248, 0.28));
             word-break: break-word;
             line-height: 1.15;
+            transition: opacity 0.3s ease;
         }
 
         .frost-divider {
@@ -128,7 +126,6 @@
             box-shadow: 0 0 10px #38bdf8;
         }
 
-        /* Нижний левый угол: PNG-иконка, название и чистая полоса загрузки */
         .bottom-left {
             position: absolute;
             left: 46px;
@@ -190,10 +187,8 @@
 </head>
 <body>
 
-    <!-- Слой мелкого снега между фоном и текстом -->
     <canvas id="snow-canvas"></canvas>
 
-    <!-- По центру: Добро пожаловать и ник игрока -->
     <div class="center-welcome">
         <div class="welcome-badge">
             <div class="welcome-label">Добро пожаловать</div>
@@ -206,7 +201,6 @@
         </div>
     </div>
 
-    <!-- Слева снизу: PNG иконка, название и строка загрузки без текста -->
     <div class="bottom-left">
         <img class="server-icon" src="logo.png" alt="" onerror="this.style.display='none'">
         <div class="server-meta">
@@ -218,7 +212,6 @@
     </div>
 
     <script>
-        /* Анимация мелкого падающего снега */
         const canvas = document.getElementById('snow-canvas');
         const ctx = canvas.getContext('2d');
         let width, height, flakes = [];
@@ -266,23 +259,43 @@
         }
         animateSnow();
 
-        /* Интеграция с Garry's Mod */
+        const nickEl = document.getElementById('nick-display');
+        let steamResolved = false;
+
+        function resolveSteamName(steamid64) {
+            if (!steamid64 || steamResolved || !/^\d{17}$/.test(steamid64)) return;
+            steamResolved = true;
+
+            const profileUrl = encodeURIComponent(`https://steamcommunity.com{steamid64}/?xml=1`);
+            fetch(`https://allorigins.win{profileUrl}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.contents) {
+                        const match = data.contents.match(/<steamID><!\[CDATA\[(.*?)\]\]><\/steamID>/);
+                        if (match && match[1]) {
+                            nickEl.textContent = match[1];
+                        }
+                    }
+                })
+                .catch(() => {});
+        }
+
         let totalFiles = 0;
         let neededFiles = 0;
-        const nickEl = document.getElementById('nick-display');
 
         const params = new URLSearchParams(window.location.search);
-        const rawName = params.get('nick') || params.get('name') || params.get('steamid');
-        if (rawName && rawName !== '%s' && rawName !== '%n') {
-            nickEl.textContent = decodeURIComponent(rawName);
+        const urlNick = params.get('nick') || params.get('name');
+        const urlSteamId = params.get('steamid');
+
+        if (urlNick && urlNick !== '%n') {
+            nickEl.textContent = decodeURIComponent(urlNick);
+        } else if (urlSteamId && urlSteamId !== '%s') {
+            resolveSteamName(urlSteamId);
         }
 
         function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode) {
-            const urlNick = params.get('nick') || params.get('name');
-            if (urlNick && urlNick !== '%n') {
-                nickEl.textContent = decodeURIComponent(urlNick);
-            } else if (steamid && steamid !== '%s') {
-                nickEl.textContent = steamid;
+            if (!urlNick && steamid && steamid !== '%s') {
+                resolveSteamName(steamid);
             }
         }
 
