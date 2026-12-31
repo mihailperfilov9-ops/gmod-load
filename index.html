@@ -266,18 +266,35 @@
             if (!steamid64 || steamResolved || !/^\d{17}$/.test(steamid64)) return;
             steamResolved = true;
 
-            const profileUrl = encodeURIComponent(`https://steamcommunity.com{steamid64}/?xml=1`);
-            fetch(`https://allorigins.win{profileUrl}`)
-                .then(res => res.json())
-                .then(data => {
-                    if (data && data.contents) {
-                        const match = data.contents.match(/<steamID><!\[CDATA\[(.*?)\]\]><\/steamID>/);
-                        if (match && match[1]) {
-                            nickEl.textContent = match[1];
-                        }
+            const target = 'https://steamcommunity.com' + steamid64 + '/?xml=1';
+
+            const parseXml = (xml) => {
+                if (!xml) return null;
+                const m = xml.match(/<steamID><!\[CDATA\[(.*?)\]\]><\/steamID>/);
+                return m && m[1] ? m[1] : null;
+            };
+
+            // 1-й источник (быстрый прокси)
+            fetch('https://codetabs.com' + encodeURIComponent(target))
+                .then(r => r.text())
+                .then(xml => {
+                    const name = parseXml(xml);
+                    if (name) {
+                        nickEl.textContent = name;
+                    } else {
+                        throw new Error('empty');
                     }
                 })
-                .catch(() => {});
+                .catch(() => {
+                    // 2-й запасной источник
+                    fetch('https://allorigins.win' + encodeURIComponent(target))
+                        .then(r => r.json())
+                        .then(data => {
+                            const name = parseXml(data && data.contents);
+                            if (name) nickEl.textContent = name;
+                        })
+                        .catch(() => {});
+                });
         }
 
         let totalFiles = 0;
