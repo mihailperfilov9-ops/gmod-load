@@ -24,7 +24,6 @@
             user-select: none;
         }
 
-        /* Тонкая ледяная виньетка по краям экрана */
         body::after {
             content: '';
             position: absolute;
@@ -34,7 +33,6 @@
             z-index: 3;
         }
 
-        /* Слой мелкого снега строго между фоном (0) и текстом (2) */
         #snow-canvas {
             position: absolute;
             top: 0;
@@ -45,7 +43,7 @@
             pointer-events: none;
         }
 
-        /* Центральный блок приветствия */
+        /* Центральный блок приветствия с плотными отступами */
         .center-welcome {
             position: absolute;
             top: 48%;
@@ -60,14 +58,14 @@
         .welcome-badge {
             display: inline-flex;
             align-items: center;
-            gap: 14px;
-            margin-bottom: 12px;
+            gap: 12px;
+            margin-bottom: 4px;
         }
 
         .welcome-badge::before,
         .welcome-badge::after {
             content: '';
-            width: 34px;
+            width: 30px;
             height: 1px;
             background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.7));
         }
@@ -77,29 +75,30 @@
         }
 
         .welcome-label {
-            font-size: 16px;
+            font-size: 13px;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 7px;
+            letter-spacing: 6px;
             color: #bae6fd;
             text-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+            line-height: 1.1;
         }
 
         .welcome-sub {
-            font-size: 56px;
+            font-size: 38px;
             font-weight: 800;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.2px;
             background: linear-gradient(180deg, #ffffff 30%, #bae6fd 100%);
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
             filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.85))
                     drop-shadow(0 0 22px rgba(56, 189, 248, 0.28));
-            line-height: 1.15;
+            line-height: 1.05;
         }
 
         .frost-divider {
-            margin: 22px auto 0;
+            margin: 10px auto 0;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -109,7 +108,7 @@
         .frost-divider span {
             display: block;
             height: 2px;
-            width: 55px;
+            width: 48px;
             background: linear-gradient(90deg, transparent, #38bdf8);
             border-radius: 999px;
         }
@@ -119,14 +118,13 @@
         }
 
         .frost-diamond {
-            width: 7px;
-            height: 7px;
+            width: 6px;
+            height: 6px;
             background: #7dd3fc;
             transform: rotate(45deg);
             box-shadow: 0 0 10px #38bdf8;
         }
 
-        /* Нижний левый угол: PNG-иконка, название и чистая полоса загрузки */
         .bottom-left {
             position: absolute;
             left: 46px;
@@ -188,10 +186,8 @@
 </head>
 <body>
 
-    <!-- Слой мелкого снега между фоном и текстом -->
     <canvas id="snow-canvas"></canvas>
 
-    <!-- По центру: Добро пожаловать на сервер -->
     <div class="center-welcome">
         <div class="welcome-badge">
             <div class="welcome-label">Добро пожаловать</div>
@@ -204,7 +200,6 @@
         </div>
     </div>
 
-    <!-- Слева снизу: PNG иконка, название и строка загрузки без текста -->
     <div class="bottom-left">
         <img class="server-icon" src="logo.png" alt="" onerror="this.style.display='none'">
         <div class="server-meta">
@@ -216,7 +211,6 @@
     </div>
 
     <script>
-        /* Анимация мелкого падающего снега */
         const canvas = document.getElementById('snow-canvas');
         const ctx = canvas.getContext('2d');
         let width, height, flakes = [];
@@ -264,7 +258,6 @@
         }
         animateSnow();
 
-        /* Интеграция полоски загрузки с Garry's Mod */
         let totalFiles = 0;
         let neededFiles = 0;
 
